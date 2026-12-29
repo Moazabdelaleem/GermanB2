@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Deutsch B2 Hub import envelope",
+  "description": "Import exactly one top-level entity array. Awaiting-review is the safe default; do not claim official verification without review.",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": ["lessons"],
+      "properties": {
+        "lessons": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["title", "CEFR_level", "module_id", "skill", "learning_objectives", "explanation", "status", "version"],
+            "properties": {
+              "lesson_id": {"type": "string"}, "title": {"type": "string", "minLength": 1},
+              "CEFR_level": {"enum": ["A2", "B1", "B2"]}, "module_id": {"type": "string"}, "skill": {"type": "string"},
+              "learning_objectives": {"type": "array", "items": {"type": "string"}}, "explanation": {"type": "string", "minLength": 1},
+              "examples": {"type": "array"}, "prerequisites": {"type": "array", "items": {"type": "string"}},
+              "resource_ids": {"type": "array", "items": {"type": "string"}}, "status": {"enum": ["draft", "published", "disabled"]},
+              "version": {"type": "integer", "minimum": 1}
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["questions"],
+      "properties": {
+        "questions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["lesson_id", "skill", "question_type", "question_text", "correct_answer", "explanation", "difficulty", "verification_status", "version"],
+            "properties": {
+              "question_id": {"type": "string"}, "lesson_id": {"type": "string"}, "skill": {"type": "string"},
+              "question_type": {"enum": ["mcq", "tf", "fill", "reorder", "translate"]}, "question_text": {"type": "string", "minLength": 1},
+              "answer_options": {"type": ["array", "null"]},
+              "correct_answer": {"oneOf": [{"type": "string"}, {"type": "number"}, {"type": "boolean"}, {"type": "array", "items": {"type": "string"}}]},
+              "explanation": {"type": "string", "minLength": 1}, "difficulty": {"enum": ["easy", "medium", "stretch"]},
+              "topic": {"type": "string"}, "source_id": {"type": ["string", "null"]},
+              "verification_status": {"enum": ["reviewed-in-app", "ai-generated", "awaiting-review"]},
+              "version": {"type": "integer", "minimum": 1}
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["vocabulary"],
+      "properties": {
+        "vocabulary": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["German_word", "English_meaning", "Arabic_meaning", "CEFR_level"],
+            "properties": {
+              "vocabulary_id": {"type": "string"}, "German_word": {"type": "string"}, "article": {"type": ["string", "null"]},
+              "plural": {"type": ["string", "null"]}, "English_meaning": {"type": "string"}, "Arabic_meaning": {"type": "string"},
+              "example_sentences": {"type": "array", "items": {"type": "string"}}, "CEFR_level": {"enum": ["A2", "B1", "B2"]},
+              "related_lessons": {"type": "array", "items": {"type": "string"}}
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["resources"],
+      "properties": {
+        "resources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["title", "provider", "URL", "resource_type", "CEFR_level", "related_skill", "topic", "verification_status"],
+            "properties": {
+              "resource_id": {"type": "string"}, "title": {"type": "string"}, "provider": {"type": "string"},
+              "URL": {"type": "string", "format": "uri"}, "resource_type": {"type": "string"}, "CEFR_level": {"type": "string"},
+              "related_skill": {"type": "string"}, "topic": {"type": "string"}, "verification_status": {"type": "string"},
+              "last_verified": {"type": ["string", "null"], "format": "date"}
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#101423" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <title>Deutsch B2 Hub — Your German learning companion</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="accessibility.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#dashboard"><span class="brand-mark" aria-hidden="true">D</span><span>Deutsch <b>B2 Hub</b><small>YOUR LEARNING SPACE</small></span></a>
+      <div class="side-label">LEARN</div>
+      <nav id="main-nav" aria-label="Main navigation">
+        <a href="#dashboard" data-page="dashboard" class="nav-link active"><span>▦</span>Dashboard</a>
+        <a href="#roadmap" data-page="roadmap" class="nav-link"><span>⌁</span>Learning path</a>
+        <a href="#lessons" data-page="lessons" class="nav-link"><span>▤</span>Lessons</a>
+        <a href="#daily" data-page="daily" class="nav-link"><span>◷</span>Daily learning</a>
+        <a href="#hoeren" data-page="hoeren" class="nav-link"><span>◖</span>Hören</a>
+        <a href="#sprechen" data-page="sprechen" class="nav-link"><span>◉</span>Sprechen</a>
+        <a href="#schreiben" data-page="schreiben" class="nav-link"><span>✎</span>Schreiben</a>
+        <a href="#lesen" data-page="lesen" class="nav-link"><span>▤</span>Lesen</a>
+        <a href="#grammatik" data-page="grammatik" class="nav-link"><span>∑</span>Grammatik</a>
+        <a href="#wortschatz" data-page="wortschatz" class="nav-link"><span>◇</span>Wortschatz</a>
+        <div class="side-label side-spacer">YOUR PROGRESS</div>
+        <a href="#mistakes" data-page="mistakes" class="nav-link"><span>↻</span>Mistake journal</a>
+        <a href="#assessments" data-page="assessments" class="nav-link"><span>◫</span>Assessments</a>
+        <a href="#progress" data-page="progress" class="nav-link"><span>↗</span>Progress</a>
+        <a href="#knowledge" data-page="knowledge" class="nav-link"><span>▣</span>Knowledge base</a>
+        <a href="#settings" data-page="settings" class="nav-link"><span>⚙</span>Settings</a>
+      </nav>
+      <div class="sidebar-bottom"><div class="streak-icon">✦</div><div><b id="side-streak">0 day streak</b><small>Little by little, every day.</small></div></div>
+    </aside>
+    <main class="main-area">
+      <header class="topbar"><button class="mobile-menu" id="menu-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">☰</button><div class="breadcrumb" id="breadcrumb">Your learning space <span>/</span> Dashboard</div><div class="top-actions"><span class="today-label" id="today-label"></span><button class="avatar" id="auth-button" title="Account and sign in" aria-haspopup="dialog">Sign in</button></div></header>
+      <div id="app" class="content-area" aria-live="polite"></div>
+      <footer class="footer">Deutsch B2 Hub <span>·</span> A personal learning companion, not an official CEFR certification.</footer>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+  <div id="auth-root"></div>
+  <script type="module" src="/src/bootstrap.js"></script>
+</body>
+</html>

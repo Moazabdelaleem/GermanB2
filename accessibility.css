@@ -1,0 +1,21 @@
+/* Focus, account dialog and mobile navigation refinements. */
+:focus-visible{outline:3px solid #c1ccff;outline-offset:3px}
+button:disabled{opacity:.6;cursor:not-allowed}
+.mobile-menu{min-width:36px;min-height:36px;border-radius:8px}
+.auth-dialog{width:min(440px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;background:#171c2d;color:#f2f4fb;border:1px solid #3b435d;border-radius:18px;padding:22px;box-shadow:0 24px 80px #0009}
+.auth-dialog::backdrop{background:#070a12b8;backdrop-filter:blur(3px)}
+.auth-dialog .auth-close-row{display:flex;justify-content:flex-end;margin-bottom:12px}
+.auth-dialog .auth-actions{display:flex;justify-content:space-between;gap:8px;margin-top:12px}
+.auth-dialog .page-title{font-size:21px}
+.auth-dialog .page-subtitle{margin-bottom:14px}
+.auth-dialog input{min-height:42px}
+.auth-dialog button{min-height:38px}
+.nav-link:focus-visible,.btn:focus-visible,.option:focus-visible{outline-offset:2px}
+.skill-row{grid-template-columns:65px minmax(50px,1fr) max-content}
+.skill-row strong{font-size:9px;white-space:nowrap;max-width:145px}
+.brand small,.side-label,.footer{color:#aab3c9}
+.flashcard{display:block;width:100%;border:0;color:inherit;font:inherit;text-align:center}
+.mobile-menu:focus-visible{outline-color:#c1ccff}
+.sidebar nav{flex:1;min-height:0;overflow-y:auto}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+@media(max-width:700px){.auth-dialog{padding:18px}.auth-dialog .auth-actions{flex-wrap:wrap}.sidebar.open{overflow-y:auto}}
