@@ -40,7 +40,7 @@ The learner's offline state stays in localStorage as a fallback. Once a user sig
 
 ## Phase 2 staging verification (current status)
 
-**Do not interpret the browser/unit suite as a successful Supabase integration.** The user supplied a Supabase URL and publishable key, which are present in ignored `.env.local`; a read-only `/auth/v1/health` request with that public key returned HTTP 200. The project has not been confirmed as disposable staging. No service-role key, database URI, Supabase CLI, or Docker runtime is available. No database writes or migration were attempted, and no auth user/session or RLS/sync test was run.
+**Do not interpret the browser/unit suite as a successful Supabase integration.** The user supplied a Supabase URL and publishable key, which are present in ignored `.env.local`; a read-only `/auth/v1/health` request with that public key returned HTTP 200. The user says this project is intended for permanent app use, so it is treated as production—not as a disposable staging target. No service-role key, database URI, Supabase CLI, or Docker runtime is available. No database writes or migration were attempted, and no auth user/session or RLS/sync test was run. A separate disposable staging project or local Supabase stack is still needed.
 
 When a disposable staging project is available, install/authenticate the Supabase CLI, link the staging project and apply the migration through its migration ledger:
 
@@ -139,7 +139,7 @@ The SQL file is a first forward migration. Reversal after user data exists is no
 
 ### Unverified integrations / remaining launch blockers
 
-- **Not run:** complete `npm run test:staging` (service-role key and database URI are still missing); Supabase migration execution/Postgres syntax validation; live Auth signup/verification-email receipt/password recovery/OAuth; actual RLS with two real accounts; cloud sync/conflict/persistence against Supabase; real-browser auth session persistence. The supplied project's staging-vs-production status is unconfirmed.
+- **Not run:** complete `npm run test:staging` (service-role key and database URI are still missing); Supabase migration execution/Postgres syntax validation; live Auth signup/verification-email receipt/password recovery/OAuth; actual RLS with two real accounts; cloud sync/conflict/persistence against Supabase; real-browser auth session persistence. The supplied project is intended for permanent app use and was not used as a disposable staging target.
 - Manual screen-reader and keyboard-only checks, security review of inline handlers/`innerHTML` and deployment CSP, production configuration/secret handling, account deletion and cloud data export, retention/privacy/legal review, rate limits/monitoring/backup restore are still launch blockers or prelaunch review items.
 - Browser automation used the actual local Vite app in offline mode, not a staging database. Passing unit, SQL-text and local-browser checks must not be presented as live Supabase validation.
 
