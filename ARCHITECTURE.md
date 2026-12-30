@@ -40,7 +40,7 @@ The learner's offline state stays in localStorage as a fallback. Once a user sig
 
 ## Phase 2 staging verification (current status)
 
-**Do not interpret the browser/unit suite as a successful Supabase integration.** The user identifies `yqdupzepupvlgvxhcbxx` as staging and `mppzqecgclcerqogmnwr` as production. Staging URL/public key and privileged connection values are in ignored `.env.staging.local`; a read-only Auth health request returned HTTP 200. The production URL/public key are in ignored `.env.local`. The CLI 3.8.0 is installed and initialized. The staging migration was applied with the CLI and a subsequent dry run reported the database up to date. With the staging CA configured, the live harness verified all 24 tables, RLS flags, policy count and required grants; it then stopped because Supabase Auth rejected the configured admin key as invalid. No test user or fixture was created, and no behavioral RLS/sync assertion has passed.
+**Local browser/unit suites are not a substitute for live integration.** The user identifies `yqdupzepupvlgvxhcbxx` as staging and `mppzqecgclcerqogmnwr` as production. The staging migration was applied with the CLI and a subsequent dry run reported the database up to date. With the staging CA and admin key configured in ignored `.env.staging.local`, `npm run test:staging` passed its live schema/RLS, Auth, two-account isolation, sync conflict, persistence and immutable-attempt checks. A post-run database query confirmed zero disposable users and zero disposable question fixtures remained. Production was not touched.
 
 For a newly created staging project or future migration, authenticate the installed CLI locally, link the staging project and apply migrations through its migration ledger:
 
@@ -79,10 +79,10 @@ The harness contacts the local Supabase services (not mocks), exercises two disp
 
 - **Passed:** unit suite, actual local Chromium regression suite, axe automated checks (0 WCAG 2.1 A/AA violations), six viewport-width overflow checks, production build and production dependency audit; details below.
 - **Currently failed:** none in the latest local test runs. Earlier browser failures are preserved below with the fixes that made the final runs pass.
-- **Passed:** staging migration applied and CLI dry-run confirmed no pending migrations; live catalog checks confirmed all 24 application tables, RLS enabled, policy set present, required attempt grant and restricted answer-key grant.
-- **Unverified:** Auth user creation/sign-in/password flow, multi-account RLS behavior, cloud sync/conflicts/persistence, email delivery and OAuth. The harness stopped at Auth admin user creation because the configured admin API key was rejected as invalid; no fixtures were created.
-- **Security concerns:** no production/staging RLS proof; Supabase SDK session material is client-side/localStorage (not HttpOnly cookies); submitted answers/transcripts sync to Supabase after sign-in; inline event handlers and `innerHTML` remain; CSP, manual XSS review, cloud account deletion/export and privacy/retention review are absent.
-- **Launch blockers:** correct the staging admin API key and pass the live two-account test, validate email confirmation/reset and any enabled OAuth provider, perform manual keyboard/screen-reader review, and complete operational/privacy/security reviews listed below. Do not launch paid/private services on static test evidence alone.
+- **Passed:** staging migration applied and CLI dry-run confirmed no pending migrations; live harness confirmed all 24 application tables, RLS/policies/grants, Auth signup/sign-in/password update, two-account isolation, cloud sync/conflict/persistence, attempt immutability and fixture cleanup.
+- **Unverified:** verification/reset email delivery, OAuth, real-browser Auth session persistence, and production Supabase RLS/sync behavior.
+- **Security concerns:** no production RLS proof; Supabase SDK session material is client-side/localStorage (not HttpOnly cookies); submitted answers/transcripts sync to Supabase after sign-in; inline event handlers and `innerHTML` remain; CSP, manual XSS review, cloud account deletion/export and privacy/retention review are absent.
+- **Launch blockers:** validate email confirmation/reset and any enabled OAuth provider, perform manual keyboard/screen-reader review, and complete operational/privacy/security reviews listed below. Do not launch paid/private services on static test evidence alone.
 
 Supabase Auth stores password hashes and manages sessions. The browser SDK persists its session client-side; this is not an HttpOnly-cookie BFF. For a stricter production threat model, put auth/session exchange behind a server-side BFF and use secure, HttpOnly, SameSite cookies. Never expose provider service credentials.
 
@@ -97,7 +97,7 @@ The auth-user trigger provisions `student`. Admin and `premium` roles cannot be 
 - Exercise attempts are client insert/select only; no client update/delete policy exists. Subscription/payment writes are revoked from `anon`/`authenticated`; use a trusted provider webhook/service function.
 - Role table has no learner write policy and client DML is revoked. Do not grant the service-role key to the app.
 
-RLS policies are defense-in-depth, not a substitute for provider configuration. The migration has been applied to the staging Postgres instance, but policy behavior has not yet been verified by the live two-account harness; static tests are not integration security tests.
+RLS policies are defense-in-depth, not a substitute for provider configuration. The live two-account harness verified the staging policy behavior; production policy behavior remains unverified, and static tests are not integration security tests.
 
 ## Database model
 
@@ -138,7 +138,7 @@ The SQL file is a first forward migration. Reversal after user data exists is no
 
 ### Unverified integrations / remaining launch blockers
 
-- **Not completed:** `npm run test:staging` (stopped at Auth admin user creation with `Invalid API key`; no fixtures were created); live Auth signup/verification-email receipt/password recovery/OAuth; actual RLS with two real accounts; cloud sync/conflict/persistence against Supabase; real-browser auth session persistence. The staging migration and schema/RLS metadata checks passed. The CA certificate is configured locally and strict TLS verification succeeded.
+- **Not completed:** external verification/reset email receipt, OAuth, and real-browser Auth session persistence. Live staging migration, Auth API, two-account RLS, sync/conflict/persistence, and fixture cleanup passed. Production Supabase behavior remains unverified.
 - Manual screen-reader and keyboard-only checks, security review of inline handlers/`innerHTML` and deployment CSP, production configuration/secret handling, account deletion and cloud data export, retention/privacy/legal review, rate limits/monitoring/backup restore are still launch blockers or prelaunch review items.
 - Browser automation used the actual local Vite app in offline mode, not a staging database. Passing unit, SQL-text and local-browser checks must not be presented as live Supabase validation.
 
