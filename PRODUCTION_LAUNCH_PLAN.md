@@ -15,9 +15,14 @@ This plan is for completing the launch work without adding MVP product features 
 
 ## Phase 1 — Prepare production configuration safely
 
+- **Selected host:** Vercel, using the official GitHub integration and the repository's `vercel.json`. Vercel account connection, project/domain creation, environment-variable entry, and Supabase redirect configuration require the project owner's account access and have not yet been performed.
 - [ ] Confirm the production URL and publishable/anon key belong to the production project. Use only public client values in `VITE_*` variables.
 - [ ] Put provider secrets only in Supabase/hosting secret storage. Never put a secret/service-role key in the browser bundle, `VITE_*`, source control, or chat.
-- [ ] Configure the production site URL and exact Auth redirect allowlist for the final HTTPS domain; remove localhost and obsolete preview URLs when no longer needed.
+- [ ] In Vercel, create a project from GitHub repository `Moazabdelaleem/GermanB2`, root directory `/`, framework `Vite`, build command `npm run build`, and output directory `dist` (also declared in `vercel.json`).
+- [ ] Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the Vercel **Production** environment only. They must be the confirmed production URL and publishable/anon key. Do not set production credentials for Preview deployments; do not copy any secret/service-role/database credential.
+- [ ] Keep `VITE_GOOGLE_OAUTH_ENABLED=false` until the Google provider and redirects are configured and tested. Then enable it only for Production. The Google client secret belongs in Supabase Auth provider settings, never Vercel `VITE_*` variables.
+- [ ] After Vercel assigns the final production HTTPS origin, configure `VITE_APP_URL`, Supabase Auth Site URL, and the exact redirect allowlist for that origin; remove localhost and obsolete preview URLs when no longer needed.
+- [ ] In Supabase Auth → URL Configuration, set the exact production Site URL and allow only the production sign-in/reset return URLs. In Auth → Providers → Google, configure the provider callback shown by Supabase in Google Cloud; do not guess the callback URL.
 - [ ] Configure DNS and HTTPS, then verify the deployed origin and redirect behavior. Add HSTS and a suitable CSP after checking the app's current inline-handler/`innerHTML` usage.
 - [ ] Confirm production build-time environment values without printing secrets. Inspect the built bundle for accidental secret-key material.
 
