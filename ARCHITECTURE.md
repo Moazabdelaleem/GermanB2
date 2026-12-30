@@ -128,7 +128,7 @@ The SQL file is a first forward migration. Reversal after user data exists is no
 - `npm test`: **21 passed**. Covers seed content, grading, recommendations, UI route render/exercise flow, local account switching, auth-controller unit behavior, mocked cloud repository behavior and static SQL invariants. Provider/controller and repository mock tests are unit tests only; they are not integration evidence.
 - `npm run test:browser`: **passed in installed headless Chrome** with zero runtime errors, zero HTTP errors and zero axe WCAG 2.1 A/AA violations on audited desktop, lesson and mobile pages. It exercised all 15 shell routes, first A2 lesson (10 submitted answers), transfer practice, daily checklist, listening, reading, speaking self-review, writing review, vocabulary keyboard action, placement assessment, settings save, reload persistence, mobile navigation, and horizontal-overflow checks at 320, 375, 390, 768, 1024 and 1440 px. No microphone/audio-device or real-provider auth test is implied.
 - `npm run build`: passed.
-- `npm audit --omit=dev`: zero reported vulnerabilities.
+- `npm audit`: zero reported vulnerabilities.
 
 ### Failed / found and fixed
 
@@ -149,7 +149,8 @@ The SQL file is a first forward migration. Reversal after user data exists is no
 - [x] RLS migration enables row policies; private learner data policies compare to `auth.uid()`.
 - [x] Client cannot assign roles; answer keys are not in public question rows in the SQL model.
 - [x] Dynamic text output uses escaping/textContent in the implemented views; provider error text is rendered as text.
-- [ ] Apply migration and run `npm run test:staging` against an owned disposable Supabase staging project; test signup/verification/reset/OAuth and browser-auth session lifecycle.
+- [x] Apply migration and run `npm run test:staging` against an owned disposable Supabase staging project; live Auth, RLS, sync/conflict/persistence and fixture cleanup passed.
+- [ ] Verify actual email confirmation/reset delivery, OAuth if offered, and browser-auth session lifecycle.
 - [ ] Replace inline event handlers/`innerHTML` and set a restrictive CSP; perform XSS/dependency review.
 - [ ] Add account deletion, personal-data export from cloud, consent settings, privacy notice and retention schedule.
 - [ ] Add server-side rate limits/quotas, error monitoring, audit review, backup/restore, and secure file pipeline.
