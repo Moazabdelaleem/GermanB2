@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { Client } from 'pg';
 import { createClient } from '@supabase/supabase-js';
 import { createCloudRepository } from '../src/cloud-repository.js';
@@ -23,7 +24,21 @@ assert.notEqual(process.env.SUPABASE_STAGING_SERVICE_ROLE_KEY, process.env.SUPAB
 const appTables = ['user_profiles','user_preferences','user_roles','lessons','lesson_sections','questions','question_options','question_answer_keys','vocabulary','learning_resources','lesson_resources','subscriptions','payment_transactions','learning_sessions','user_progress','exercise_attempts','mistake_history','flashcard_progress','assessments','assessment_results','achievements','user_achievements','notifications','admin_audit_logs'];
 const admin = createClient(url.toString(), process.env.SUPABASE_STAGING_SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
 const databaseUrl = new URL(process.env.SUPABASE_STAGING_DATABASE_URL);
-const db = new Client({ connectionString: process.env.SUPABASE_STAGING_DATABASE_URL, ssl: ['localhost','127.0.0.1'].includes(databaseUrl.hostname) ? false : { rejectUnauthorized: true }, connectionTimeoutMillis: 10000 });
+const localDatabase = ['localhost','127.0.0.1'].includes(databaseUrl.hostname);
+const caPath = process.env.SUPABASE_STAGING_DATABASE_CA_CERT_PATH?.trim();
+const caFile = caPath ? resolve(caPath) : null;
+if (caFile && !existsSync(caFile)) {
+  console.error('UNVERIFIED: the staging database CA certificate file was not found.');
+  process.exit(2);
+}
+const db = new Client({
+  connectionString: process.env.SUPABASE_STAGING_DATABASE_URL,
+  ssl: localDatabase ? false : {
+    rejectUnauthorized: true,
+    ...(caFile ? { ca: readFileSync(caFile, 'utf8') } : {})
+  },
+  connectionTimeoutMillis: 10000
+});
 const createdUsers = [];
 let questionId;
 let failures = 0;
