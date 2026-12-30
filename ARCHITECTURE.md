@@ -40,7 +40,7 @@ The learner's offline state stays in localStorage as a fallback. Once a user sig
 
 ## Phase 2 staging verification (current status)
 
-**Do not interpret the browser/unit suite as a successful Supabase integration.** The user identifies `yqdupzepupvlgvxhcbxx` as staging and `mppzqecgclcerqogmnwr` as production. Staging URL/public key and privileged connection values are in ignored `.env.staging.local`; a read-only Auth health request returned HTTP 200. The production URL/public key are in ignored `.env.local`. The CLI 3.8.0 is installed and initialized. The staging migration was applied with the CLI and a subsequent dry run reported the database up to date. The live harness then failed on Node/PostgreSQL TLS validation (`self-signed certificate in certificate chain`) before any SQL fixture or Auth user was created. No behavioral RLS/sync test has passed.
+**Do not interpret the browser/unit suite as a successful Supabase integration.** The user identifies `yqdupzepupvlgvxhcbxx` as staging and `mppzqecgclcerqogmnwr` as production. Staging URL/public key and privileged connection values are in ignored `.env.staging.local`; a read-only Auth health request returned HTTP 200. The production URL/public key are in ignored `.env.local`. The CLI 3.8.0 is installed and initialized. The staging migration was applied with the CLI and a subsequent dry run reported the database up to date. With the staging CA configured, the live harness verified all 24 tables, RLS flags, policy count and required grants; it then stopped because Supabase Auth rejected the configured admin key as invalid. No test user or fixture was created, and no behavioral RLS/sync assertion has passed.
 
 For a newly created staging project or future migration, authenticate the installed CLI locally, link the staging project and apply migrations through its migration ledger:
 
@@ -79,10 +79,10 @@ The harness contacts the local Supabase services (not mocks), exercises two disp
 
 - **Passed:** unit suite, actual local Chromium regression suite, axe automated checks (0 WCAG 2.1 A/AA violations), six viewport-width overflow checks, production build and production dependency audit; details below.
 - **Currently failed:** none in the latest local test runs. Earlier browser failures are preserved below with the fixes that made the final runs pass.
-- **Passed:** staging migration applied and CLI dry-run confirmed no pending migrations.
-- **Unverified:** real sign-in/password flow, multi-account RLS, cloud sync/conflicts/persistence, email delivery and OAuth. The harness reached the staging database but Node's TLS verification rejected its certificate chain before fixture creation; Auth/RLS/sync assertions did not run.
+- **Passed:** staging migration applied and CLI dry-run confirmed no pending migrations; live catalog checks confirmed all 24 application tables, RLS enabled, policy set present, required attempt grant and restricted answer-key grant.
+- **Unverified:** Auth user creation/sign-in/password flow, multi-account RLS behavior, cloud sync/conflicts/persistence, email delivery and OAuth. The harness stopped at Auth admin user creation because the configured admin API key was rejected as invalid; no fixtures were created.
 - **Security concerns:** no production/staging RLS proof; Supabase SDK session material is client-side/localStorage (not HttpOnly cookies); submitted answers/transcripts sync to Supabase after sign-in; inline event handlers and `innerHTML` remain; CSP, manual XSS review, cloud account deletion/export and privacy/retention review are absent.
-- **Launch blockers:** resolve the staging database TLS trust issue and pass the live two-account test, validate email confirmation/reset and any enabled OAuth provider, perform manual keyboard/screen-reader review, and complete operational/privacy/security reviews listed below. Do not launch paid/private services on static test evidence alone.
+- **Launch blockers:** correct the staging admin API key and pass the live two-account test, validate email confirmation/reset and any enabled OAuth provider, perform manual keyboard/screen-reader review, and complete operational/privacy/security reviews listed below. Do not launch paid/private services on static test evidence alone.
 
 Supabase Auth stores password hashes and manages sessions. The browser SDK persists its session client-side; this is not an HttpOnly-cookie BFF. For a stricter production threat model, put auth/session exchange behind a server-side BFF and use secure, HttpOnly, SameSite cookies. Never expose provider service credentials.
 
@@ -138,7 +138,7 @@ The SQL file is a first forward migration. Reversal after user data exists is no
 
 ### Unverified integrations / remaining launch blockers
 
-- **Not completed:** `npm run test:staging` (stopped at Node TLS certificate validation before any fixture writes); live Auth signup/verification-email receipt/password recovery/OAuth; actual RLS with two real accounts; cloud sync/conflict/persistence against Supabase; real-browser auth session persistence. The staging migration itself was applied and verified separately. A local CA-file option was added to the harness; the staging CA certificate has not yet been configured.
+- **Not completed:** `npm run test:staging` (stopped at Auth admin user creation with `Invalid API key`; no fixtures were created); live Auth signup/verification-email receipt/password recovery/OAuth; actual RLS with two real accounts; cloud sync/conflict/persistence against Supabase; real-browser auth session persistence. The staging migration and schema/RLS metadata checks passed. The CA certificate is configured locally and strict TLS verification succeeded.
 - Manual screen-reader and keyboard-only checks, security review of inline handlers/`innerHTML` and deployment CSP, production configuration/secret handling, account deletion and cloud data export, retention/privacy/legal review, rate limits/monitoring/backup restore are still launch blockers or prelaunch review items.
 - Browser automation used the actual local Vite app in offline mode, not a staging database. Passing unit, SQL-text and local-browser checks must not be presented as live Supabase validation.
 
