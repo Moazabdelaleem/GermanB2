@@ -40,9 +40,9 @@ The learner's offline state stays in localStorage as a fallback. Once a user sig
 
 ## Phase 2 staging verification (current status)
 
-**Do not interpret the browser/unit suite as a successful Supabase integration.** The user supplied a Supabase URL and publishable key, which are present in ignored `.env.local`; a read-only `/auth/v1/health` request with that public key returned HTTP 200. The user says this project is intended for permanent app use, so it is treated as production—not as a disposable staging target. No service-role key, database URI, Supabase CLI, or Docker runtime is available. No database writes or migration were attempted, and no auth user/session or RLS/sync test was run. A separate disposable staging project or local Supabase stack is still needed.
+**Do not interpret the browser/unit suite as a successful Supabase integration.** The user supplied a Supabase URL and publishable key, which are present in ignored `.env.local`; a read-only `/auth/v1/health` request with that public key returned HTTP 200. The user says this project is intended for permanent app use, so it is treated as production—not as a disposable staging target. The Supabase CLI 3.8.0 is now installed as a dev dependency and `supabase/config.jsonc` is initialized. No service-role key, database URI, Docker runtime, or separate staging project is available. No database writes or migration were attempted, and no auth user/session or RLS/sync test was run.
 
-When a disposable staging project is available, install/authenticate the Supabase CLI, link the staging project and apply the migration through its migration ledger:
+When a disposable staging project is available, authenticate the installed CLI locally, link the staging project and apply the migration through its migration ledger:
 
 ```powershell
 supabase link --project-ref <STAGING_PROJECT_REF>
@@ -60,14 +60,12 @@ If hosted staging spend is not acceptable, the CLI can run real Supabase Auth/Po
 From `D:\German`, with a Docker-compatible runtime installed and running:
 
 ```powershell
-npm install --save-dev supabase
-npx supabase init
 npx supabase start
 npx supabase db reset
 npx supabase status
 ```
 
-This repository already contains `supabase/migrations/` but no CLI config. `npx supabase init` should add the local config alongside the existing migration; if the CLI asks to replace or remove existing files, stop rather than overwrite anything. `npx supabase db reset` is destructive **to the local Supabase database only** and applies the repo migrations. Do not link this local setup to a hosted project and do not use `--remote`.
+The CLI is installed and `npx supabase init` has added `supabase/config.jsonc` alongside the existing migration. `npx supabase db reset` is destructive **to the local Supabase database only** and applies the repo migrations. Do not link this local setup to a hosted project and do not use `--remote`.
 
 Copy `staging.env.example` to `.env.staging.local`, then fill it with the local API URL, `anon` key, `service_role` key, and database URL shown by `npx supabase status`, plus the exact ownership confirmation already in the template. The standard local API/database ports are commonly `54321`/`54322`, but copy the values the CLI actually prints. Keep these local keys in `.env.staging.local`; it is git-ignored. Then run:
 
